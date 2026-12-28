@@ -1,6 +1,8 @@
 package de.brickforceaurora.launcher.ui;
 
 import java.util.Objects;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import de.brickforceaurora.launcher.animation.Animation;
 import de.brickforceaurora.launcher.ui.clay.AbstractUserInterface;
@@ -18,7 +20,7 @@ public final class RenderContext {
     @FunctionalInterface
     public interface IAction {
 
-        void run(LayoutContext context, Element element, float deltaTime);
+        void run(LayoutContext context, String typed, Element element, float deltaTime);
 
     }
 
@@ -46,9 +48,21 @@ public final class RenderContext {
             if (runnable == null) {
                 return this;
             }
-            list.add((layout, element, _) -> {
+            list.add((layout, _, element, _) -> {
                 if (element.isHovered() && layout.pointerState().hasJustReleased()) {
                     runnable.run();
+                }
+            });
+            return this;
+        }
+
+        public Actions click(final BiConsumer<LayoutContext, Element> runnable) {
+            if (runnable == null) {
+                return this;
+            }
+            list.add((layout, _, element, _) -> {
+                if (element.isHovered() && layout.pointerState().hasJustReleased()) {
+                    runnable.accept(layout, element);
                 }
             });
             return this;
@@ -58,7 +72,7 @@ public final class RenderContext {
             if (consumer == null) {
                 return this;
             }
-            list.add((_, elem, _) -> consumer.accept(elem.isHovered()));
+            list.add((_, _, elem, _) -> consumer.accept(elem.isHovered()));
             return this;
         }
 
@@ -66,7 +80,15 @@ public final class RenderContext {
             if (consumer == null) {
                 return this;
             }
-            list.add((layout, elem, _) -> consumer.accept(elem.isHovered() && layout.pointerState().hasPressed()));
+            list.add((layout, _, elem, _) -> consumer.accept(elem.isHovered() && layout.pointerState().hasPressed()));
+            return this;
+        }
+        
+        public Actions typed(final Consumer<String> consumer) {
+            if (consumer == null) {
+                return this;
+            }
+            list.add((_, typed, _, _) -> consumer.accept(typed));
             return this;
         }
 
@@ -90,14 +112,14 @@ public final class RenderContext {
         }
     }
 
-    public void update(final LayoutContext layout, final float deltaTime) {
+    public void update(final LayoutContext layout, String typed, final float deltaTime) {
         if (layout.rootAmount() == 0) {
             actions.clear();
             return;
         }
 
         // Run all actions
-        actions.forEach((element, actions) -> actions.forEach(action -> action.run(layout, element, deltaTime)));
+        actions.forEach((element, actions) -> actions.forEach(action -> action.run(layout, typed, element, deltaTime)));
         // Actions should be cleared after each update
         actions.clear();
 

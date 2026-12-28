@@ -24,7 +24,7 @@ public class BackgroundRectangleRenderer extends ElementRenderer<Object> {
         final Object data) {
         final BackgroundRectangle config = element.layout.config(BackgroundRectangle.class).orElse(DEFAULT_CONFIG);
         final float x = offset.x + boundingBox.x(), y = offset.y + boundingBox.y();
-        drawList.addRectFilled(x, y, x + boundingBox.width(), y + boundingBox.height(), config.color().asABGR(), config.cornerRadius());
+        drawList.addRectFilled(x, y, x + boundingBox.width(), y + boundingBox.height(), config.color().asABGR(), config.cornerRadius(), config.flags());
     }
 
 }

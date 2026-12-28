@@ -4,6 +4,8 @@ public enum ProductType {
     
     AURORA("Aurora"),
     SHINING_STAR("ShiningStar");
+    
+    public static final ProductType[] VALUES = ProductType.values();
 
     private final String label;
     

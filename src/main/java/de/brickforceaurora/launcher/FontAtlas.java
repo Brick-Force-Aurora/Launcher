@@ -27,7 +27,7 @@ public final class FontAtlas {
         throw new UnsupportedOperationException();
     }
 
-    static void load(final SnowFrame<LauncherApp> frame) {
+    static void load(final SnowFrame<?> frame) {
         final ImFontAtlas atlas = ImGui.getIO().getFonts();
         for (final Field field : FontAtlas.class.getDeclaredFields()) {
             final Font fontInfo = field.getDeclaredAnnotation(Font.class);

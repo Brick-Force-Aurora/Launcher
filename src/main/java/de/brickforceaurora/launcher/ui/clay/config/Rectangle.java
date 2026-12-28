@@ -16,6 +16,10 @@ public record Rectangle(SimpleColor color, float cornerRadius, boolean hollow, f
         return new BackgroundRectangle(color, cornerRadius);
     }
 
+    public static BackgroundRectangle bg(final SimpleColor color, final float cornerRadius, final int flags) {
+        return new BackgroundRectangle(color, cornerRadius, flags);
+    }
+
     public static Rectangle filled(final SimpleColor color) {
         return new Rectangle(color, 0f, false, 1f);
     }

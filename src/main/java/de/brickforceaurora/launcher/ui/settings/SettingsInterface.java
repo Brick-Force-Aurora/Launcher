@@ -5,9 +5,10 @@ import static de.brickforceaurora.launcher.ui.UIConstant.*;
 import java.awt.Desktop;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 import de.brickforceaurora.launcher.Constant;
@@ -23,6 +24,7 @@ import de.brickforceaurora.launcher.ui.clay.FontWrapper;
 import de.brickforceaurora.launcher.ui.clay.config.Rectangle;
 import de.brickforceaurora.launcher.ui.helper.Button;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+import it.unimi.dsi.fastutil.ints.Int2BooleanFunction;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import me.lauriichan.clay4j.Element;
 import me.lauriichan.clay4j.IElementConfig.Clip;
@@ -94,24 +96,25 @@ public final class SettingsInterface {
         checkbox("Automatically install updates", updaterConfig::automaticUpdate, updaterConfig::automaticUpdate);
         group("Game");
         if (updaterConfig.updaterType() == UpdaterType.SHINING_STAR) {
-            checkboxFunc("Shining Star Client?", () -> updaterConfig.productType() == ProductType.SHINING_STAR, value -> {
-                ProductType newType = value ? ProductType.SHINING_STAR : ProductType.AURORA;
-                if (updaterConfig.productType() == newType) {
-                    return false;
-                }
-                try {
-                    GameData.STORE.save();
-                } catch (IOException e) {
-                }
-                updaterConfig.productType(newType);
-                updaterConfig.updateGameDirectory();
-                try {
-                    GameData.STORE.reset();
-                } catch (IOException e) {
-                }
-                LauncherApp.SCHEDULER.submit(() -> UIActionHelper.runUpdate(true, false));
-                return true;
-            });
+            dropdown("Game Client", Arrays.stream(ProductType.VALUES).map(ProductType::label).toArray(String[]::new),
+                () -> updaterConfig.productType().ordinal(), (value) -> {
+                    ProductType newType = ProductType.VALUES[value];
+                    if (updaterConfig.productType() == newType) {
+                        return false;
+                    }
+                    try {
+                        GameData.STORE.save();
+                    } catch (IOException e) {
+                    }
+                    updaterConfig.productType(newType);
+                    updaterConfig.updateGameDirectory();
+                    try {
+                        GameData.STORE.reset();
+                    } catch (IOException e) {
+                    }
+                    LauncherApp.SCHEDULER.submit(() -> UIActionHelper.runUpdate(true, false));
+                    return true;
+                });
         }
         dirBrowser("Location", updaterConfig.gameDirectory::get, (path) -> {
             if (!updaterConfig.gameDirectory(path) || !updaterConfig.checkForUpdates()) {
@@ -134,8 +137,12 @@ public final class SettingsInterface {
         entries.add(new Entry(name, new BooleanSetting(getter, setter)));
     }
 
-    private void checkboxFunc(final String name, final BooleanSupplier getter, final Function<Boolean, Boolean> setter) {
-        entries.add(new Entry(name, new BooleanSetting(getter, setter)));
+    //    private void checkboxFunc(final String name, final BooleanSupplier getter, final Boolean2BooleanFunction setter) {
+    //        entries.add(new Entry(name, new BooleanSetting(getter, setter)));
+    //    }
+
+    private void dropdown(final String name, final String[] dropdownEntries, final IntSupplier getter, final Int2BooleanFunction setter) {
+        entries.add(new Entry(name, new DropdownSetting(renderContext, dropdownEntries, getter, setter)));
     }
 
     private void dirBrowser(final String name, final Supplier<Path> getter, final Consumer<Path> setter) {
@@ -150,7 +157,7 @@ public final class SettingsInterface {
 
     public void createLayout(final LayoutContext layout, final float deltaTime) {
         Element.Builder builder = layout.newRoot();
-        builder.layout().childGap(4).layoutDirection(LayoutDirection.TOP_TO_BOTTOM).padding(NO_PADDING).width(ISizing.fixed(layout.width()))
+        builder.layout().layoutDirection(LayoutDirection.TOP_TO_BOTTOM).padding(NO_PADDING).width(ISizing.fixed(layout.width()))
             .height(ISizing.fixed(layout.height())).childGap(4)
             .padding(Padding.builder().left((int) (layout.width() * 0.6f)).top(40 + 8).right(8).bottom(80 + 32 + 8).build());
         try (Element window = builder.elementId("settings_root").build()) {
@@ -161,8 +168,8 @@ public final class SettingsInterface {
                 .addConfigs(Rectangle.hollow(Constant.BUTTON_PANEL_BACKGROUND_COLOR.duplicate().alpha(0.85f), 12.5f, 2.5f));
             try (Element root = builder.build()) {
                 builder = root.newElement();
-                builder.layout().width(ISizing.percentage(1f)).height(ISizing.grow()).layoutDirection(LayoutDirection.TOP_TO_BOTTOM)
-                    .padding(NO_PADDING);
+                builder.layout().width(ISizing.percentage(1f)).height(ISizing.grow()).childGap(6)
+                    .layoutDirection(LayoutDirection.TOP_TO_BOTTOM).padding(NO_PADDING);
                 try (Element tableParent = builder.build()) {
                     for (final Entry entry : entries) {
                         boolean belowLabel = entry.setting() != null && entry.setting().belowLabel();
@@ -207,8 +214,8 @@ public final class SettingsInterface {
                 try (Element buttonRow1 = builder.build()) {
                     try (Element updatesBtn = checkForUpdates.build(renderContext, buttonRow1)) {
                         builder = updatesBtn.newElement();
-                        builder
-                            .layout().layoutDirection(LayoutDirection.TOP_TO_BOTTOM).addConfigs(Text.builder().text("CHECK FOR UPDATES")
+                        builder.layout().layoutDirection(LayoutDirection.TOP_TO_BOTTOM)
+                            .addConfigs(Text.builder().text("CHECK FOR UPDATES").lineHeightPercentage(0.85f)
                                 .font(FontWrapper.of(FontAtlas.NOTO_SANS_EXTRA_BOLD)).wrapMode(WrapMode.WRAP_NONE).fontSize(20).build())
                             .addConfigs(BUTTON_TXT_COLOR);
                         builder.build().close();
@@ -219,16 +226,16 @@ public final class SettingsInterface {
                 try (Element buttonRow2 = builder.build()) {
                     try (Element folderBtn = openFolderButton.build(renderContext, buttonRow2)) {
                         builder = folderBtn.newElement();
-                        builder
-                            .layout().layoutDirection(LayoutDirection.TOP_TO_BOTTOM).addConfigs(Text.builder().text("OPEN FOLDER")
+                        builder.layout().layoutDirection(LayoutDirection.TOP_TO_BOTTOM)
+                            .addConfigs(Text.builder().text("OPEN FOLDER").lineHeightPercentage(0.85f)
                                 .font(FontWrapper.of(FontAtlas.NOTO_SANS_EXTRA_BOLD)).wrapMode(WrapMode.WRAP_NONE).fontSize(20).build())
                             .addConfigs(BUTTON_TXT_COLOR);
                         builder.build().close();
                     }
                     try (Element saveBtn = saveButton.build(renderContext, buttonRow2)) {
                         builder = saveBtn.newElement();
-                        builder
-                            .layout().layoutDirection(LayoutDirection.TOP_TO_BOTTOM).addConfigs(Text.builder().text("APPLY & SAVE")
+                        builder.layout().layoutDirection(LayoutDirection.TOP_TO_BOTTOM)
+                            .addConfigs(Text.builder().text("APPLY & SAVE").lineHeightPercentage(0.85f)
                                 .font(FontWrapper.of(FontAtlas.NOTO_SANS_EXTRA_BOLD)).wrapMode(WrapMode.WRAP_NONE).fontSize(20).build())
                             .addConfigs(BUTTON_TXT_COLOR);
                         builder.build().close();

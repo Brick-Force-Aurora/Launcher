@@ -3,6 +3,7 @@ package de.brickforceaurora.launcher;
 import java.io.BufferedReader;
 import java.io.File;
 import java.net.URISyntaxException;
+import java.util.Arrays;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -31,11 +32,11 @@ public final class Main {
     }
 
     private static final AtomicBoolean SHUT_DOWN = new AtomicBoolean(false);
-    private static SnowFrame<LauncherApp> snowFrame;
+    private static SnowFrame<? extends ILaunchApp<?>> snowFrame;
     private static Version version = new Version(0, 0, 0);
 
     public static void main(final String[] args) throws Exception {
-        snowFrame = LauncherApp.init(args);
+        snowFrame = /*Arrays.stream(args).anyMatch(str -> "--install".equalsIgnoreCase(str)) ? InstallerApp.init(args) :*/ LauncherApp.init(args);
 
         // DO UPDATES BEFORE STARTUP CHAIN
         final IDataSource source = snowFrame.resource("META-INF/maven/de.brickforceaurora.launcher/launcher/pom.properties");
@@ -52,6 +53,10 @@ public final class Main {
 
         snowFrame.lifecycle().execute(SnowFrame.LIFECYCLE_CHAIN_STARTUP);
         snowFrame.lifecycle().execute(ImGUIModule.STARTUP_CHAIN);
+    }
+    
+    public static SnowFrame<? extends ILaunchApp<?>> snowFrame() {
+        return snowFrame;
     }
 
     public static Version version() {

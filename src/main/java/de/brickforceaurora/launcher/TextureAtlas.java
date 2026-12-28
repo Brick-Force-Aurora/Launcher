@@ -65,7 +65,7 @@ public final class TextureAtlas {
         throw new UnsupportedOperationException();
     }
 
-    static void load(final SnowFrame<LauncherApp> frame) {
+    static void load(final SnowFrame<?> frame) {
         for (final Field field : TextureAtlas.class.getDeclaredFields()) {
             final Texture textureInfo = field.getDeclaredAnnotation(Texture.class);
             if (textureInfo == null) {

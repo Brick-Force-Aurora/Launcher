@@ -5,7 +5,11 @@ import me.lauriichan.clay4j.ElementContext;
 import me.lauriichan.clay4j.IElementConfig;
 import me.lauriichan.snowframe.util.color.SimpleColor;
 
-public record BackgroundRectangle(SimpleColor color, float cornerRadius) implements IElementConfig {
+public record BackgroundRectangle(SimpleColor color, float cornerRadius, int flags) implements IElementConfig {
+    
+    public BackgroundRectangle(SimpleColor color, float cornerRadius) {
+        this(color, cornerRadius, 0);
+    }
 
     @Override
     public int priority() {

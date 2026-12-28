@@ -11,7 +11,7 @@ public final class PropDouble {
     }
 
     public PropDouble(final double value) {
-        this(value, Double.MIN_VALUE, Double.MAX_VALUE);
+        this(value, -Double.MAX_VALUE, Double.MAX_VALUE);
     }
 
     public PropDouble(final double min, final double max) {

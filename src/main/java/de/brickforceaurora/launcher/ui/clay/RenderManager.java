@@ -1,6 +1,5 @@
 package de.brickforceaurora.launcher.ui.clay;
 
-import de.brickforceaurora.launcher.LauncherApp;
 import imgui.ImDrawList;
 import imgui.ImVec2;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
@@ -15,7 +14,7 @@ public final class RenderManager {
     private final ISimpleLogger logger;
     private final Object2ObjectArrayMap<String, ElementRenderer<?>> renderers = new Object2ObjectArrayMap<>();
 
-    public RenderManager(final SnowFrame<LauncherApp> frame) {
+    public RenderManager(final SnowFrame<?> frame) {
         this.logger = frame.logger();
         frame.extension(ElementRenderer.class, true).callInstances(renderer -> {
             if (renderers.containsKey(renderer.id())) {

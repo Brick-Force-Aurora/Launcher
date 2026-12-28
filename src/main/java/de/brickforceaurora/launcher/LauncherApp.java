@@ -34,7 +34,6 @@ import imgui.flag.ImGuiConfigFlags;
 import me.lauriichan.laylib.command.CommandManager;
 import me.lauriichan.laylib.logger.ISimpleLogger;
 import me.lauriichan.snowframe.ConfigModule;
-import me.lauriichan.snowframe.ISnowFrameApp;
 import me.lauriichan.snowframe.ImGUIModule;
 import me.lauriichan.snowframe.SignalModule;
 import me.lauriichan.snowframe.SnowFrame;
@@ -45,7 +44,7 @@ import me.lauriichan.snowframe.signal.SignalManager;
 import me.lauriichan.snowframe.util.logger.FileLogger;
 import me.lauriichan.snowframe.util.logger.IDelegateLogger;
 
-public final class LauncherApp implements ISnowFrameApp<LauncherApp> {
+public final class LauncherApp implements ILaunchApp<LauncherApp> {
 
     public static final File APP_DIRECTORY = detectAppDirectory();
 
@@ -165,7 +164,7 @@ public final class LauncherApp implements ISnowFrameApp<LauncherApp> {
             frame.module(ImGUIModule.class)
                 .setWindowIcon(frame.externalResource("jar://image/logo.png", "data://resources/image/logo.png"));
             FontAtlas.load(frame);
-            ImGui.getIO().setIniFilename(IOUtil.asPath(frame.resource("data://ui.ini")).toString());
+            ImGui.getIO().setIniFilename(null);
             ImGui.getIO().setFontDefault(FontAtlas.NOTO_SANS_NORMAL);
             ImGuiStyler.apply();
 

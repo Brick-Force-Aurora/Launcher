@@ -6,16 +6,22 @@ import me.lauriichan.clay4j.IElementConfig;
 import me.lauriichan.clay4j.RenderCommand;
 import me.lauriichan.snowframe.util.color.SimpleColor;
 
-public record Symbol(SymbolType type, SimpleColor color, float thickness) implements IElementConfig {
+public record Symbol(SymbolType type, SimpleColor color, float thickness, float rotation) implements IElementConfig {
+
+    public Symbol(final SymbolType type, final SimpleColor color, float thickness) {
+        this(type, color, thickness, 0f);
+    }
 
     public Symbol(final SymbolType type, final SimpleColor color) {
-        this(type, color, 1f);
+        this(type, color, 1f, 0f);
     }
 
     public static enum SymbolType {
 
         ARROW,
-        CROSS;
+        SIMPLE_ARROW,
+        CROSS,
+        LINE;
 
     }
 

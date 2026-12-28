@@ -20,6 +20,7 @@ import me.lauriichan.clay4j.ISizing;
 import me.lauriichan.clay4j.Layout.HAlignment;
 import me.lauriichan.clay4j.Layout.LayoutDirection;
 import me.lauriichan.clay4j.Layout.Padding;
+import me.lauriichan.clay4j.Layout.VAlignment;
 import me.lauriichan.snowframe.util.color.SimpleColor;
 
 public class Button {
@@ -86,6 +87,7 @@ public class Button {
             .padding(Padding.builder().left(padding.left() + (int) paddingTopLeft.get()).top(padding.top() + (int) paddingTopLeft.get())
                 .right(padding.right() - (int) paddingTopLeft.get()).bottom(padding.bottom() - (int) paddingTopLeft.get()).build())
             .layoutDirection(LayoutDirection.LEFT_TO_RIGHT).childHorizontalAlignment(HAlignment.CENTER)
+            .childVerticalAlignment(VAlignment.CENTER)
             .addConfigs(new BFButton(paddingTopLeft.get(), shadowSize, rounding, buttonColor, shadow));
         if (styler != null) {
             styler.accept(builder);

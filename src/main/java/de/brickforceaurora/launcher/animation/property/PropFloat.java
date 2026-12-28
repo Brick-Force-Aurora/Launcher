@@ -11,7 +11,7 @@ public final class PropFloat {
     }
 
     public PropFloat(final float value) {
-        this(value, Float.MIN_VALUE, Float.MAX_VALUE);
+        this(value, -Float.MAX_VALUE, Float.MAX_VALUE);
     }
 
     public PropFloat(final float min, final float max) {

@@ -2,6 +2,7 @@ package de.brickforceaurora.launcher.ui.clay.renderer;
 
 import de.brickforceaurora.launcher.ui.clay.ElementRenderer;
 import de.brickforceaurora.launcher.ui.clay.config.Image;
+import de.brickforceaurora.launcher.ui.clay.util.RenderUtil;
 import imgui.ImDrawList;
 import imgui.ImVec2;
 import me.lauriichan.clay4j.BoundingBox;
