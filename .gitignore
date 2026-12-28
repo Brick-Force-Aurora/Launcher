@@ -30,8 +30,7 @@ dependency-reduced-pom.xml
 .classpath
 .project
 
-start.bat
-start_debug.bat
-start admin.lnk
+*.bat
+*.lnk
 *.jar
 *.ini
